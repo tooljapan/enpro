@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026年 副業事業計画策定ツール</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50; /* 知的なネイビー */
+            --accent-color: #c0392b; /* 落ち着いた深紅 */
+            --bg-color: #f4f6f8;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --border-radius: 4px; /* 角丸を少し鋭角に */
+            --input-bg: #ffffff;
+        }
+
+        body {
+            font-family: "Helvetica Neue", "Arial", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 20px;
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 2rem;
+            letter-spacing: 0.05em;
+        }
+
+        header p {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border: 1px solid #e1e4e8;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            border-left: 4px solid var(--primary-color);
+            padding-left: 15px;
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        /* フォーム要素 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #444;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"], input[type="number"], textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            background-color: var(--input-bg);
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: #fff;
+        }
+
+        textarea {
+            resize: vertical;
+            height: 100px;
+        }
+
+        /* スライダーエリア */
+        .slider-wrapper {
+            background-color: #fff;
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+        }
+        .slider-wrapper:last-child {
+            border-bottom: none;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .biz-name-input {
+            width: 70% !important;
+            padding: 8px 10px !important;
+            font-weight: bold;
+            border: 1px solid #ddd !important;
+            font-size: 0.95rem !important;
+        }
+
+        .biz-percent {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+            height: 4px;
+            background: #ddd;
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .total-rate-box {
+            text-align: right;
+            font-weight: bold;
+            color: var(--primary-color);
+            border-top: 2px solid #333;
+            padding-top: 15px;
+            margin-top: 20px;
+            font-size: 1.1rem;
+        }
+
+        /* ボタン */
+        .btn-area {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .generate-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            width: 100%;
+            letter-spacing: 0.05em;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            background-color: #1a252f;
+        }
+
+        /* 出力エリア */
+        #plan-output {
+            display: none;
+            margin-top: 40px;
+            border-top: 1px solid #ccc;
+            padding-top: 40px;
+        }
+
+        .plan-sheet {
+            border: 1px solid #ccc;
+            padding: 50px;
+            background-color: #fff;
+            position: relative;
+        }
+
+        .plan-header {
+            text-align: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 30px;
+            margin-bottom: 40px;
+        }
+
+        .plan-header h2 {
+            border: none;
+            margin: 0;
+            font-size: 1.8rem;
+            color: #000;
+            letter-spacing: 0.1em;
+        }
+
+        .plan-section {
+            margin-bottom: 50px;
+        }
+
+        .plan-section h3 {
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 10px;
+            color: #333;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0;
+            text-align: center;
+            border: 1px solid #ccc;
+        }
+
+        .kpi-box {
+            padding: 20px;
+            border-right: 1px solid #ccc;
+        }
+        .kpi-box:last-child {
+            border-right: none;
+        }
+
+        .kpi-box span:first-child {
+            display: block;
+            color: #666;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .kpi-val {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #000;
+            display: block;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 20px;
+            border-left: 2px solid #ccc;
+            margin-left: 10px;
+        }
+
+        .timeline-item {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 6px;
+            width: 10px;
+            height: 10px;
+            background-color: #fff;
+            border: 2px solid #333;
+            border-radius: 50%;
+        }
+
+        .timeline-title {
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 8px;
+            color: #333;
+            text-transform: uppercase;
+        }
+        
+        .timeline-content {
+            font-size: 0.95rem;
+            color: #555;
+            line-height: 1.8;
+        }
+        
+        .timeline-content li {
+            margin-bottom: 5px;
+        }
+
+        .risk-analysis {
+            background-color: #f8f9fa;
+            border: 1px solid #e1e4e8;
+            padding: 20px;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #444;
+        }
+
+        @media (max-width: 800px) {
+            .grid-layout { grid-template-columns: 1fr; }
+            .kpi-grid { grid-template-columns: 1fr; border: none; }
+            .kpi-box { border: 1px solid #ccc; margin-bottom: 10px; border-right: 1px solid #ccc; }
+            .plan-sheet { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>2026年 事業計画策定ツール</h1>
+        <p>数値目標とリソース配分から、最適な事業戦略をシミュレーションします。</p>
+    </header>
+
+    <div class="grid-layout">
+        <!-- 入力エリア -->
+        <div class="left-col">
+            <div class="card">
+                <h2>1. ビジョン・目標設定</h2>
+                <div class="form-group">
+                    <label>2026年度 事業テーマ</label>
+                    <input type="text" id="theme" placeholder="例：収益基盤の多角化と資産性の最大化">
+                </div>
+                <div class="form-group">
+                    <label>年間 純利益目標（万円）</label>
+                    <input type="number" id="target-profit" value="300">
+                </div>
+                <div class="form-group">
+                    <label>年間 投資予算（万円）</label>
+                    <input type="number" id="budget" value="50" placeholder="広告費・ツール・外注費等">
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>2. ポートフォリオ設計</h2>
+                <p style="font-size:0.85rem; color:#666; margin-bottom:20px;">
+                    各事業へのリソース配分（時間・資金・精神的コスト）を入力してください。<br>
+                    合計が100%になるよう調整が必要です。
+                </p>
+                
+                <div class="slider-wrapper">
+                    <div class="slider-header">
+                        <input type="text" id="biz1-name" value="メイン事業（Cash Cow）" class="biz-name-input">
+                        <span id="val-biz1" class="biz-percent">40%</span>
+                    </div>
+                    <input type="range" id="rate-biz1" min="0" max="100" value="40" oninput="updateSliders()">
+                </div>
+
+                <div class="slider-wrapper">
+                    <div class="slider-header">
+                        <input type="text" id="biz2-name" value="サブ事業A（Growth）" class="biz-name-input">
+                        <span id="val-biz2" class="biz-percent">30%</span>
+                    </div>
+                    <input type="range" id="rate-biz2" min="0" max="100" value="30" oninput="updateSliders()">
+                </div>
+
+                <div class="slider-wrapper">
+                    <div class="slider-header">
+                        <input type="text" id="biz3-name" value="サブ事業B（Risk Hedge）" class="biz-name-input">
+                        <span id="val-biz3" class="biz-percent">20%</span>
+                    </div>
+                    <input type="range" id="rate-biz3" min="0" max="100" value="20" oninput="updateSliders()">
+                </div>
+
+                <div class="slider-wrapper">
+                    <div class="slider-header">
+                        <input type="text" id="biz4-name" value="新規事業（Seed）" class="biz-name-input">
+                        <span id="val-biz4" class="biz-percent">10%</span>
+                    </div>
+                    <input type="range" id="rate-biz4" min="0" max="100" value="10" oninput="updateSliders()">
+                </div>
+                
+                <div class="total-rate-box">
+                    TOTAL: <span id="total-rate">100</span>%
+                </div>
+            </div>
+        </div>
+
+        <!-- プレビュー・分析エリア -->
+        <div class="right-col">
+            <div class="card">
+                <h2>3. 収益構成シミュレーション</h2>
+                <div style="height: 300px; margin-bottom: 20px;">
+                    <canvas id="portfolioChart"></canvas>
+                </div>
+                <div class="form-group">
+                    <label>戦略メモ・懸念事項</label>
+                    <textarea id="memo" placeholder="市場環境の変化、競合の動向、法規制リスクなどを記録してください。"></textarea>
+                </div>
+                
+                <div class="btn-area">
+                    <button class="generate-btn" onclick="generatePlan()">事業計画書を作成</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 出力エリア -->
+    <div id="plan-output">
+        <div class="card plan-sheet">
+            <div class="plan-header">
+                <h2>2026年度 事業計画書</h2>
+                <p id="out-theme" style="font-size:1.2rem; font-weight:bold; color:#555; margin-top:15px;">---</p>
+            </div>
+
+            <div class="plan-section">
+                <h3>KGI (重要目標達成指標)</h3>
+                <div class="kpi-grid">
+                    <div class="kpi-box">
+                        <span>年間利益目標</span>
+                        <span class="kpi-val" id="out-year-profit">---</span>
+                    </div>
+                    <div class="kpi-box">
+                        <span>月次損益分岐点 (目安)</span>
+                        <span class="kpi-val" id="out-month-profit">---</span>
+                    </div>
+                    <div class="kpi-box">
+                        <span>投資予算</span>
+                        <span class="kpi-val" id="out-budget">---</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="plan-section">
+                <h3>事業ロードマップ & アクションプラン</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-title">Q1 (Jan-Mar): 基盤構築・種まきフェーズ</div>
+                        <div class="timeline-content" id="action-q1">分析中...</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-title">Q2 (Apr-Jun): 拡大・収益化加速フェーズ</div>
+                        <div class="timeline-content" id="action-q2">分析中...</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-title">Q3 (Jul-Sep): 安定化・仕組化フェーズ</div>
+                        <div class="timeline-content" id="action-q3">分析中...</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-title">Q4 (Oct-Dec): 総仕上げ・次年度準備フェーズ</div>
+                        <div class="timeline-content" id="action-q4">分析中...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="plan-section">
+                <h3>リスク管理と戦略的提言</h3>
+                <div class="risk-analysis">
+                    <p id="out-risk">
+                        入力された構成比に基づき、専門的なリスク分析を表示します。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let portfolioChart = null;
+
+    // スライダー更新処理
+    function updateSliders() {
+        const rate1 = parseInt(document.getElementById('rate-biz1').value);
+        const rate2 = parseInt(document.getElementById('rate-biz2').value);
+        const rate3 = parseInt(document.getElementById('rate-biz3').value);
+        const rate4 = parseInt(document.getElementById('rate-biz4').value);
+
+        document.getElementById('val-biz1').innerText = rate1 + '%';
+        document.getElementById('val-biz2').innerText = rate2 + '%';
+        document.getElementById('val-biz3').innerText = rate3 + '%';
+        document.getElementById('val-biz4').innerText = rate4 + '%';
+
+        const total = rate1 + rate2 + rate3 + rate4;
+        const totalSpan = document.getElementById('total-rate');
+        totalSpan.innerText = total;
+        
+        if (total !== 100) {
+            totalSpan.style.color = '#e74c3c'; // Error Red
+        } else {
+            totalSpan.style.color = 'var(--primary-color)';
+        }
+
+        // チャートのラベルを更新
+        const name1 = document.getElementById('biz1-name').value;
+        const name2 = document.getElementById('biz2-name').value;
+        const name3 = document.getElementById('biz3-name').value;
+        const name4 = document.getElementById('biz4-name').value;
+
+        updateChart([rate1, rate2, rate3, rate4], [name1, name2, name3, name4]);
+    }
+
+    // チャート描画
+    function updateChart(data, labels) {
+        const ctx = document.getElementById('portfolioChart').getContext('2d');
+        
+        if (portfolioChart) {
+            portfolioChart.destroy();
+        }
+
+        portfolioChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: ['#2c3e50', '#3498db', '#95a5a6', '#bdc3c7'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { 
+                        position: 'bottom',
+                        labels: { padding: 20, usePointStyle: true }
+                    }
+                },
+                layout: {
+                    padding: 10
+                }
+            }
+        });
+    }
+
+    // 事業名入力時のチャート更新
+    document.querySelectorAll('.biz-name-input').forEach(input => {
+        input.addEventListener('input', updateSliders);
+    });
+
+    // 計画書生成ロジック
+    function generatePlan() {
+        const theme = document.getElementById('theme').value || "未設定";
+        const targetYearly = parseInt(document.getElementById('target-profit').value) || 0;
+        const budget = parseInt(document.getElementById('budget').value) || 0;
+        
+        const businesses = [
+            { name: document.getElementById('biz1-name').value, rate: parseInt(document.getElementById('rate-biz1').value) },
+            { name: document.getElementById('biz2-name').value, rate: parseInt(document.getElementById('rate-biz2').value) },
+            { name: document.getElementById('biz3-name').value, rate: parseInt(document.getElementById('rate-biz3').value) },
+            { name: document.getElementById('biz4-name').value, rate: parseInt(document.getElementById('rate-biz4').value) }
+        ];
+
+        const totalRate = businesses.reduce((sum, biz) => sum + biz.rate, 0);
+        if (totalRate !== 100) {
+            alert("ポートフォリオの合計が100%になるように調整してください。");
+            return;
+        }
+
+        document.getElementById('out-theme').innerText = theme;
+        document.getElementById('out-year-profit').innerText = `¥${targetYearly.toLocaleString()}万`;
+        document.getElementById('out-month-profit').innerText = `¥${Math.round(targetYearly / 12).toLocaleString()}万`;
+        document.getElementById('out-budget').innerText = `¥${budget.toLocaleString()}万`;
+
+        const sortedBiz = [...businesses].sort((a, b) => b.rate - a.rate);
+        const mainBiz = sortedBiz[0];
+        const subBiz = sortedBiz[1];
+        const seedBiz = sortedBiz.filter(b => b.rate > 0 && b.rate <= 15);
+
+        let q1Text = "", q2Text = "", q3Text = "", q4Text = "";
+        let strategyText = "";
+
+        // 戦略分析ロジック (専門用語を使用)
+        if (mainBiz.rate >= 60) {
+            strategyText = `<strong>【一点集中型戦略 (Dominant Strategy)】</strong><br>
+            リソースの過半数を「${mainBiz.name}」に投下する構成です。規模の経済が働きやすく利益率は最大化されますが、市場変動に対する脆弱性（Single Point of Failure）が高まります。<br>
+            <strong>提言:</strong> 得られたキャッシュフローは内部留保せず、積極的に「${subBiz.name}」等の次世代事業へ投資し、リスクヘッジを図る必要があります。LTVの向上と解約率(Churn Rate)の低減に注力してください。`;
+        } else if (mainBiz.rate <= 45 && subBiz.rate >= 25) {
+            strategyText = `<strong>【多角化・分散型戦略 (Diversified Strategy)】</strong><br>
+            「${mainBiz.name}」と「${subBiz.name}」を主軸としたバランスの取れたポートフォリオです。リスク分散が効いており、事業の安定性は高い状態です。<br>
+            <strong>提言:</strong> 事業間のシナジー（顧客リストの共有、オペレーションの共通化）を追求し、コスト効率を高めることが鍵となります。各事業のCPA（顧客獲得単価）をモニタリングし、ROAS（広告費用対効果）の高いチャネルへ予算を柔軟に配分してください。`;
+        } else {
+            strategyText = `<strong>【探索的戦略 (Exploratory Strategy)】</strong><br>
+            リソースが分散しており、PMF（プロダクト・マーケット・フィット）を模索しているフェーズと見受けられます。長期的にはリソース不足による成長鈍化が懸念されます。<br>
+            <strong>提言:</strong> 上半期中にKPI未達の事業については「撤退ライン」を明確に設け、好調な事業へリソースを再配分する「選択と集中」の意思決定が必要です。`;
+        }
+
+        q1Text += `<li><strong>[${mainBiz.name}]</strong>: 年間KGI達成に向けた初動負荷の最大化。既存アセットのレバレッジ活用。</li>`;
+        q1Text += `<li><strong>[${subBiz.name}]</strong>: テストマーケティングによるユニットエコノミクスの検証。</li>`;
+        
+        q2Text += `<li><strong>[${mainBiz.name}]</strong>: 季節性を考慮したプロモーション強化と、業務プロセスの標準化・外注化。</li>`;
+        q2Text += `<li><strong>[全体最適]</strong>: 1Hの予実管理レビュー。${seedBiz.length > 0 ? seedBiz.map(b=>`「${b.name}」`).join('、') + 'のピボットまたは撤退判断。' : '新規投資領域の選定。'}</li>`;
+
+        q3Text += `<li><strong>[${subBiz.name}]</strong>: 収益モデルの確立とスケーリング（拡大）フェーズへの移行。</li>`;
+        q3Text += `<li><strong>[財務戦略]</strong>: 年末に向けたキャッシュポジションの確認と、タックスプランニング（節税対策）の開始。</li>`;
+
+        q4Text += `<li><strong>[全体総括]</strong>: 年間目標のラストスパートと、次年度予算策定。</li>`;
+        q4Text += `<li><strong>[資産管理]</strong>: 剰余金の投資配分決定および、中長期的な資産形成計画の見直し。</li>`;
+
+        document.getElementById('action-q1').innerHTML = `<ul>${q1Text}</ul>`;
+        document.getElementById('action-q2').innerHTML = `<ul>${q2Text}</ul>`;
+        document.getElementById('action-q3').innerHTML = `<ul>${q3Text}</ul>`;
+        document.getElementById('action-q4').innerHTML = `<ul>${q4Text}</ul>`;
+        
+        document.getElementById('out-risk').innerHTML = strategyText;
+
+        const output = document.getElementById('plan-output');
+        output.style.display = 'block';
+        output.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    window.onload = function() {
+        updateSliders();
+    };
+</script>
+
+</body>
+</html>
